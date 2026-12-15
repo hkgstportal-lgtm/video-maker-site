@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ seo.title }}</title>
+  <meta name="description" content="{{ seo.description }}" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+    nav {
+      background: #020617; padding: 12px 18px; display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .brand { color: #a855f7; font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: #c084fc; text-decoration: underline; }
+    header {
+      background: linear-gradient(135deg, #581c87, #7e22ce, #db2777);
+      color: white; padding: 28px 16px; text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.85rem; }
+    header p { margin: 0; opacity: 0.95; }
+    .container { max-width: 860px; margin: 26px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      flex: 1; min-width: 140px; padding: 11px 10px; border-radius: 8px; text-align: center;
+      text-decoration: none; background: #1e293b; color: #cbd5e1; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid #334155;
+    }
+    .tab-btn.active { background: #9333ea; color: white; border-color: #a855f7; }
+    .card {
+      background: #1e293b; padding: 24px; border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3); margin-bottom: 22px; border: 1px solid #334155;
+    }
+    .card h2 { margin-top: 0; font-size: 1.35rem; color: #f8fafc; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.92rem; color: #e2e8f0; }
+    input[type="file"], input[type="text"], textarea, select {
+      width: 100%; padding: 10px 12px; border: 1px solid #475569;
+      border-radius: 8px; font-size: 0.95rem; background: #0f172a; color: #f8fafc;
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 120px; }
+    .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .thumb-item { position: relative; width: 62px; height: 62px; border-radius: 6px; overflow: hidden; border: 2px solid #a855f7; }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; }
+    .btn-primary {
+      width: 100%; padding: 14px; background: linear-gradient(90deg, #9333ea, #db2777);
+      color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.94; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-download {
+      display: inline-block; width: 100%; text-align: center; padding: 13px; margin-top: 12px;
+      background: #10b981; color: #022c22; text-decoration: none; border-radius: 8px;
+      font-weight: 700; font-size: 1rem;
+    }
+    .btn-download:hover { background: #34d399; }
+    .preview-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #020617; border-radius: 10px; padding: 14px; border: 1px solid #334155;
+    }
+    canvas#renderCanvas {
+      max-width: 100%; max-height: 360px; border-radius: 8px; background: #000;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+    }
+    video#outputVideo {
+      width: 100%; max-height: 380px; border-radius: 8px; background: #000; margin-top: 10px;
+    }
+    .progress-box { margin-top: 14px; display: none; }
+    .progress-bar-bg { width: 100%; height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
+    .progress-bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #a855f7, #ec4899); transition: width 0.15s; }
+    .status-text { font-size: 0.88rem; color: #cbd5e1; margin-top: 6px; text-align: center; }
+    .result-area { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid #334155; }
+    .note { font-size: 0.84rem; color: #94a3b8; margin-top: 10px; text-align: center; }
+    .seo-content h3 { margin-top: 18px; margin-bottom: 8px; font-size: 1.1rem; color: #f8fafc; }
+    .seo-content p, .seo-content li { color: #cbd5e1; font-size: 0.95rem; }
+    footer {
+      background: #020617; color: #94a3b8; text-align: center;
+      padding: 24px 16px; margin-top: 40px; font-size: 0.9rem; border-top: 1px solid #1e293b;
+    }
+    .footer-links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
+    .footer-links a { color: #f8fafc; text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="brand">QuickReel Maker</a>
+  <div class="nav-links">
+    <a href="/photo-to-video" class="{{ 'active' if active_tab == 'reels' else '' }}">Reels Maker</a>
+    <a href="/status-maker" class="{{ 'active' if active_tab == 'status' else '' }}">Status Maker</a>
+    <a href="/slideshow-maker" class="{{ 'active' if active_tab == 'slideshow' else '' }}">Slideshow</a>
+  </div>
+</nav>
+
+{% if page_mode == 'tool' %}
+<header>
+  <h1>{{ seo.h1 }}</h1>
+  <p>{{ seo.subtitle }}</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <a href="/photo-to-video" class="tab-btn {{ 'active' if active_tab == 'reels' else '' }}">Reels / Shorts (9:16)</a>
+    <a href="/status-maker" class="tab-btn {{ 'active' if active_tab == 'status' else '' }}">WhatsApp Status</a>
+    <a href="/slideshow-maker" class="tab-btn {{ 'active' if active_tab == 'slideshow' else '' }}">Slideshow (16:9)</a>
+  </div>
+
+  <div class="card">
+    <h2>Create Your Video in Seconds</h2>
+    <div class="grid-2">
+      <div>
+        <div class="form-group">
+          <label>1. Select Photos (2 ya zyada photos chunein)</label>
+          <input type="file" id="photoInput" accept="image/*" multiple />
+          <div class="thumbs" id="thumbList"></div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>2. Video Size (Ratio)</label>
+            <select id="ratioSelect">
+              <option value="9:16" {{ 'selected' if seo.default_ratio == '9:16' else '' }}>9:16 (Reels / Shorts / Status)</option>
+              <option value="1:1" {{ 'selected' if seo.default_ratio == '1:1' else '' }}>1:1 (Instagram Square)</option>
+              <option value="16:9" {{ 'selected' if seo.default_ratio == '16:9' else '' }}>16:9 (YouTube Slideshow)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>3. Time per Photo</label>
+            <select id="durationSelect">
+              <option value="1.5">1.5 Seconds (Fast)</option>
+              <option value="2.5" selected>2.5 Seconds (Normal)</option>
+              <option value="3.5">3.5 Seconds (Slow)</option>
+              <option value="5">5 Seconds</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label>4. Animation Effect</label>
+            <select id="effectSelect">
+              <option value="zoom-in" selected>Smooth Zoom In</option>
+              <option value="zoom-out">Smooth Zoom Out</option>
+              <option value="pan">Cinema Pan & Fade</option>
+              <option value="fade">Clean Fade Only</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>5. Text Position</label>
+            <select id="textPosSelect">
+              <option value="bottom" selected>Bottom</option>
+              <option value="center">Center</option>
+              <option value="top">Top</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>6. Text / Shayari / Birthday Wish (Optional)</label>
+          <textarea id="captionInput" placeholder="Yahan apni shayari, quote ya birthday wish likhein..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>7. Background Music (Optional - MP3 / WAV)</label>
+          <input type="file" id="audioInput" accept="audio/*" />
+        </div>
+
+        <button type="button" id="generateBtn" class="btn-primary" onclick="generateVideo()">
+          Generate & Render Video
+        </button>
+
+        <div class="progress-box" id="progressBox">
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+          <div class="status-text" id="statusText">Rendering video... 0%</div>
+        </div>
+
+        <p class="note">100% Private: Video seedha aapke browser mein banti hai, koi photo server par upload nahi hoti.</p>
+      </div>
+
+      <div class="preview-wrap">
+        <div style="font-size:0.88rem; color:#94a3b8; margin-bottom:8px;">Live Canvas Preview</div>
+        <canvas id="renderCanvas" width="720" height="1280"></canvas>
+      </div>
+    </div>
+
+    <div class="result-area" id="resultArea">
+      <h3 style="margin:0 0 8px; color:#34d399;">Your Video is Ready!</h3>
+      <video id="outputVideo" controls playsinline></video>
+      <a id="downloadLink" class="btn-download" download="quickreel_video.mp4">Download Video (No Watermark)</a>
+    </div>
+  </div>
+
+  <div class="card seo-content">
+    {% if active_tab == 'reels' %}
+      <h2>How to Make Photo to Video Reels Online for Free</h2>
+      <ol>
+        <li>Select two or more photos from your phone gallery or computer.</li>
+        <li>Choose <strong>9:16</strong> aspect ratio for Instagram Reels and YouTube Shorts, pick a zoom effect, and optionally add captions or MP3 music.</li>
+        <li>Click <strong>Generate & Render Video</strong> and download your watermark-free video directly.</li>
+      </ol>
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Does QuickReel Maker add any watermark?</strong><br>No, all generated videos are 100% watermark-free and ready to post on Instagram, YouTube Shorts, or Facebook.</p>
+      <p><strong>Are my personal photos uploaded to any server?</strong><br>No. Everything runs locally inside your web browser using HTML5 Canvas, keeping your photos completely private.</p>
+    {% elif active_tab == 'status' %}
+      <h2>Create WhatsApp Status & Birthday Videos Without App</h2>
+      <ol>
+        <li>Upload birthday or celebration photos from your device.</li>
+        <li>Type your Hindi/English Shayari or Birthday wish in the text box and select an MP3 song.</li>
+        <li>Click <strong>Generate & Render Video</strong> to save your status video in seconds.</li>
+      </ol>
+      <h3>Frequently Asked Questions</h3>
+      <p><strong>Can I write Hindi text or emojis on my status video?</strong><br>Yes, you can type Hindi, Hinglish, English text, and emojis directly into the caption box.</p>
+    {% else %}
+      <h2>Free Online Widescreen Photo Slideshow Maker</h2>
+      <ol>
+        <li>Pick your photos and keep the aspect ratio at <strong>16:9</strong> for YouTube or laptop playback.</li>
+        <li>Adjust slide timing (1.5s to 5s per photo) and add optional background music.</li>
+        <li>Render and download your slideshow instantly without signing up.</li>
+      </ol>
+    {% endif %}
+  </div>
+</div>
+
+{% else %}
+<div class="container">
+  <div class="card seo-content">
+    {% if info_page == 'about' %}
+      <h2>About QuickReel Maker</h2>
+      <p>QuickReel Maker provides fast, private, and watermark-free online tools to turn your photos into Instagram Reels, WhatsApp Status videos, and widescreen slideshows directly inside your browser.</p>
+      <p>No heavy apps, no account creation, and no server uploads—just pick your photos, customize animations and text, and download your video.</p>
+    {% elif info_page == 'contact' %}
+      <h2>Contact Us</h2>
+      <p>Have a suggestion, question, or issue? Reach out to our team anytime.</p>
+      <p><strong>Email:</strong> niraj58th@gmail.com</p>
+      <p>We usually reply within 24–48 business hours.</p>
+    {% elif info_page == 'privacy' %}
+      <h2>Privacy Policy</h2>
+      <p>At QuickReel Maker, your privacy comes first. All photos, captions, and audio files selected in our tools are processed locally inside your web browser. We do not upload, view, or store your media files on our servers.</p>
+      <h3>Cookies and Third-Party Advertising</h3>
+      <p>We may work with advertising partners such as Adsterra or Google AdSense to keep these tools free. These networks may use cookies to display relevant ads. You can manage cookie preferences in your browser settings.</p>
+    {% else %}
+      <h2>Terms and Conditions</h2>
+      <p>By using QuickReel Maker, you agree to create content solely for lawful purposes and confirm that you have the rights to any photos or audio files you use. All tools are provided "as is" without warranties.</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<footer>
+  <div class="footer-links">
+    <a href="/about">About Us</a>
+    <a href="/contact">Contact Us</a>
+    <a href="/privacy-policy">Privacy Policy</a>
+    <a href="/terms">Terms & Conditions</a>
+  </div>
+  <div>© 2026 QuickReel Maker. All rights reserved.</div>
+</footer>
+
+{% if page_mode == 'tool' %}
+<script>
+  const photoInput = document.getElementById("photoInput");
+  const audioInput = document.getElementById("audioInput");
+  const ratioSelect = document.getElementById("ratioSelect");
+  const durationSelect = document.getElementById("durationSelect");
+  const effectSelect = document.getElementById("effectSelect");
+  const textPosSelect = document.getElementById("textPosSelect");
+  const captionInput = document.getElementById("captionInput");
+  const thumbList = document.getElementById("thumbList");
+  const canvas = document.getElementById("renderCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let loadedImages = [];
+  let previewVideoUrl = null;
+
+  function getDimensions(ratio) {
+    if (ratio === "16:9") return { w: 1280, h: 720 };
+    if (ratio === "1:1") return { w: 720, h: 720 };
+    return { w: 720, h: 1280 };
+  }
+
+  function updateCanvasSize() {
+    const dim = getDimensions(ratioSelect.value);
+    canvas.width = dim.w;
+    canvas.height = dim.h;
+    drawPreviewFrame();
+  }
+
+  function drawCoverImage(img, scale, panXRatio, alpha) {
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const imgRatio = img.width / img.height;
+    const canvasRatio = cw / ch;
+
+    let baseW, baseH;
+    if (imgRatio > canvasRatio) {
+      baseH = ch;
+      baseW = ch * imgRatio;
+    } else {
+      baseW = cw;
+      baseH = cw / imgRatio;
+    }
+
+    const drawW = baseW * scale;
+    const drawH = baseH * scale;
+    const maxOffsetX = (drawW - cw) / 2;
+    const x = (cw - drawW) / 2 + panXRatio * maxOffsetX;
+    const y = (ch - drawH) / 2;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(img, x, y, drawW, drawH);
+    ctx.restore();
+  }
+
+  function drawCaption(text, position) {
+    if (!text || !text.trim()) return;
+    const cw = canvas.width;
+    const ch = canvas.height;
+    const fontSize = Math.round(cw * 0.052);
+    ctx.save();
+    ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const maxWidth = cw * 0.84;
+    const rawLines = text.trim().split("\n");
+    const lines = [];
+    for (const raw of rawLines) {
+      const words = raw.split(" ");
+      let line = "";
+      for (const word of words) {
+        const test = line ? line + " " + word : word;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+    }
+
+    const lineHeight = fontSize * 1.35;
+    const boxHeight = lines.length * lineHeight + 34;
+    let boxY;
+    if (position === "top") boxY = ch * 0.1;
+    else if (position === "center") boxY = (ch - boxHeight) / 2;
+    else boxY = ch - boxHeight - ch * 0.1;
+
+    ctx.fillStyle = "rgba(0, 0, 0, 0.58)";
+    const boxX = cw * 0.06;
+    const boxW = cw * 0.88;
+    ctx.beginPath();
+    ctx.roundRect(boxX, boxY, boxW, boxHeight, 16);
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+    lines.forEach((l, idx) => {
+      const y = boxY + 17 + lineHeight * idx + lineHeight / 2;
+      ctx.fillText(l, cw / 2, y);
+    });
+    ctx.restore();
+  }
+
+  function drawPreviewFrame() {
+    ctx.fillStyle = "#09090b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (loadedImages.length > 0) {
+      drawCoverImage(loadedImages[0], 1.04, 0, 1);
+    } else {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "600 28px system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Select photos to preview", canvas.width / 2, canvas.height / 2);
+    }
+    drawCaption(captionInput.value, textPosSelect.value);
+  }
+
+  photoInput.addEventListener("change", async (e) => {
+    const files = Array.from(e.target.files || []);
+    loadedImages = [];
+    thumbList.innerHTML = "";
+    if (!files.length) {
+      drawPreviewFrame();
+      return;
+    }
+
+    for (const file of files) {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = url;
+      }).catch(() => null);
+
+      if (img) {
+        loadedImages.push(img);
+        const div = document.createElement("div");
+        div.className = "thumb-item";
+        const tImg = document.createElement("img");
+        tImg.src = url;
+        div.appendChild(tImg);
+        thumbList.appendChild(div);
+      }
+    }
+    drawPreviewFrame();
+  });
+
+  ratioSelect.addEventListener("change", updateCanvasSize);
+  captionInput.addEventListener("input", drawPreviewFrame);
+  textPosSelect.addEventListener("change", drawPreviewFrame);
+
+  function pickSupportedMimeType() {
+    if (typeof MediaRecorder === "undefined") return null;
+    const candidates = [
+      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm;codecs=vp9",
+      "video/webm"
+    ];
+    for (const mime of candidates) {
+      if (MediaRecorder.isTypeSupported(mime)) return mime;
+    }
+    return "";
+  }
+
+  async function generateVideo() {
+    if (loadedImages.length === 0) {
+      alert("Pehle kam se kam 1 ya 2 photos select karein.");
+      return;
+    }
+    if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+      alert("Aapka browser video recording support nahi karta. Chrome ya Edge ka latest version use karein.");
+      return;
+    }
+
+    const btn = document.getElementById("generateBtn");
+    const progressBox = document.getElementById("progressBox");
+    const progressFill = document.getElementById("progressFill");
+    const statusText = document.getElementById("statusText");
+    const resultArea = document.getElementById("resultArea");
+
+    btn.disabled = true;
+    resultArea.style.display = "none";
+    progressBox.style.display = "block";
+    progressFill.style.width = "0%";
+    statusText.innerText = "Preparing video engine...";
+
+    const secPerSlide = parseFloat(durationSelect.value) || 2.5;
+    const slideMs = secPerSlide * 1000;
+    const totalMs = loadedImages.length * slideMs;
+    const effect = effectSelect.value;
+    const caption = captionInput.value;
+    const textPos = textPosSelect.value;
+
+    const videoStream = canvas.captureStream(30);
+    const tracks = [...videoStream.getVideoTracks()];
+
+    let audioCtx = null;
+    let audioSource = null;
+
+    if (audioInput.files && audioInput.files[0]) {
+      try {
+        statusText.innerText = "Loading background music...";
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        await audioCtx.resume();
+        const arrayBuf = await audioInput.files[0].arrayBuffer();
+        const decoded = await audioCtx.decodeAudioData(arrayBuf);
+        const dest = audioCtx.createMediaStreamDestination();
+        audioSource = audioCtx.createBufferSource();
+        audioSource.buffer = decoded;
+        audioSource.loop = true;
+        audioSource.connect(dest);
+        dest.stream.getAudioTracks().forEach(t => tracks.push(t));
+      } catch (err) {
+        console.warn("Audio skipped:", err);
+      }
+    }
+
+    const combinedStream = new MediaStream(tracks);
+    const mimeType = pickSupportedMimeType();
+    const recOptions = { videoBitsPerSecond: 3500000 };
+    if (mimeType) recOptions.mimeType = mimeType;
+
+    const chunks = [];
+    let recorder;
+    try {
+      recorder = new MediaRecorder(combinedStream, recOptions);
+    } catch (e) {
+      recorder = new MediaRecorder(combinedStream);
+    }
+
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+
+    recorder.onstop = () => {
+      if (audioSource) { try { audioSource.stop(); } catch (e) {} }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} }
+
+      const finalMime = recorder.mimeType || mimeType || "video/webm";
+      const ext = finalMime.includes("mp4") ? "mp4" : "webm";
+      const blob = new Blob(chunks, { type: finalMime });
+
+      if (previewVideoUrl) URL.revokeObjectURL(previewVideoUrl);
+      previewVideoUrl = URL.createObjectURL(blob);
+
+      const videoEl = document.getElementById("outputVideo");
+      const dlLink = document.getElementById("downloadLink");
+      videoEl.src = previewVideoUrl;
+      dlLink.href = previewVideoUrl;
+      dlLink.download = `quickreel_video.${ext}`;
+      dlLink.innerText = `Download Video (.${ext.toUpperCase()} - No Watermark)`;
+
+      progressFill.style.width = "100%";
+      statusText.innerText = "Video ready!";
+      resultArea.style.display = "block";
+      btn.disabled = false;
+    };
+
+    recorder.start(200);
+    if (audioSource) audioSource.start(0);
+    const startTime = performance.now();
+
+    function renderFrame(now) {
+      const elapsed = now - startTime;
+      const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+      progressFill.style.width = pct + "%";
+      statusText.innerText = `Rendering video... ${pct}% (Tab khula rakhein)`;
+
+      const idx = Math.min(loadedImages.length - 1, Math.floor(elapsed / slideMs));
+      const localProgress = Math.min(1, (elapsed - idx * slideMs) / slideMs);
+      const currentImg = loadedImages[idx];
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let scale = 1.0;
+      let panX = 0;
+      if (effect === "zoom-in") scale = 1.0 + 0.14 * localProgress;
+      else if (effect === "zoom-out") scale = 1.14 - 0.14 * localProgress;
+      else if (effect === "pan") {
+        scale = 1.12;
+        panX = -0.8 + 1.6 * localProgress;
+      }
+
+      const fadeTime = 0.2;
+      if (idx > 0 && localProgress < fadeTime) {
+        drawCoverImage(loadedImages[idx - 1], 1.08, 0, 1);
+        drawCoverImage(currentImg, scale, panX, localProgress / fadeTime);
+      } else {
+        drawCoverImage(currentImg, scale, panX, 1);
+      }
+
+      drawCaption(caption, textPos);
+
+      if (elapsed < totalMs) {
+        requestAnimationFrame(renderFrame);
+      } else {
+        recorder.stop();
+      }
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  updateCanvasSize();
+</script>
+{% endif %}
+
+</body>
+</html>
